@@ -1,6 +1,7 @@
 <?php
 namespace TLDers\Uptime;
 
+use TLDers\Core\Features;
 use TLDers\Core\Fields;
 use TLDers\Core\Module as Base;
 use TLDers\Core\Plugin;
@@ -26,7 +27,7 @@ final class Module extends Base {
 	}
 
 	public function version(): string {
-		return '0.1.0';
+		return '0.2.0';
 	}
 
 	public function description(): string {
@@ -48,6 +49,23 @@ final class Module extends Base {
 			'confirm'     => array( 'type' => 'number', 'label' => __( 'Failed checks before alerting', 'tlders-uptime-monitor' ), 'default' => 2, 'min' => 1, 'description' => __( '2 = a site must fail twice in a row before it counts as down (avoids false alarms).', 'tlders-uptime-monitor' ) ),
 			'retention'   => array( 'type' => 'number', 'label' => __( 'Keep check history (days)', 'tlders-uptime-monitor' ), 'default' => 90, 'min' => 7 ),
 			'status_title' => array( 'type' => 'text', 'label' => __( 'Status page title', 'tlders-uptime-monitor' ), 'default' => __( 'System status', 'tlders-uptime-monitor' ) ),
+		);
+	}
+
+	public function free_features(): array {
+		return array(
+			__( 'Monitors with parallel checks every 5 to 60 minutes', 'tlders-uptime-monitor' ),
+			__( 'Status codes, "page must contain" text and timeouts', 'tlders-uptime-monitor' ),
+			__( 'Down and up alerts by email, Slack or Discord, without false alarms', 'tlders-uptime-monitor' ),
+			__( 'Public status page with 90-day history', 'tlders-uptime-monitor' ),
+		);
+	}
+
+	public function pro_features(): array {
+		return array(
+			'uptime.incidents'   => array( 'label' => __( 'Incidents on the status page', 'tlders-uptime-monitor' ), 'description' => __( 'Post incident updates (investigating, identified, monitoring, resolved) that appear on your status page, with an incident history.', 'tlders-uptime-monitor' ) ),
+			'uptime.maintenance' => array( 'label' => __( 'Maintenance windows', 'tlders-uptime-monitor' ), 'description' => __( 'Schedule maintenance: alerts pause for the affected monitors and the status page announces it.', 'tlders-uptime-monitor' ) ),
+			'uptime.reports'     => array( 'label' => __( 'Monthly uptime report', 'tlders-uptime-monitor' ), 'description' => __( 'An email on the 1st of each month with uptime, response time and failed checks per monitor for the month before.', 'tlders-uptime-monitor' ) ),
 		);
 	}
 
@@ -197,7 +215,10 @@ final class Module extends Base {
 	}
 
 	private function alert( array $m, string $state, array $r, int $downtime ): void {
-		if ( 'no' === $m['alerts'] ) {
+		/**
+		 * Whether to send this down/up alert (TLDers Pro holds alerts back during maintenance windows).
+		 */
+		if ( 'no' === $m['alerts'] || ! apply_filters( 'tlders_uptime_send_alert', true, $m, $state, $r ) ) {
 			return;
 		}
 		$site = wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES );
@@ -321,6 +342,13 @@ final class Module extends Base {
 		echo '<p>' . esc_html__( 'WP-Cron only runs when your site gets visits, so checks can be late on quiet sites. For checks every 5 minutes, add this to your server\'s crontab (or any external cron service):', 'tlders-uptime-monitor' ) . '</p>';
 		echo '<pre style="white-space:pre-wrap;word-break:break-all;background:#f6f7f7;padding:1em">*/5 * * * * curl -fsS "' . esc_html( $url ) . '" &gt;/dev/null</pre>';
 		echo '<p class="description">' . esc_html__( 'Keep this URL private: the key lets anyone trigger checks (it cannot change anything else).', 'tlders-uptime-monitor' ) . '</p>';
+		/** TLDers Pro adds its uptime tools (e.g. "Send report now") here. */
+		do_action( 'tlders_uptime_settings_extra', $this );
+		foreach ( array_keys( $this->pro_features() ) as $id ) {
+			if ( ! Features::can_use( $id ) ) {
+				echo Features::locked( $id ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in locked().
+			}
+		}
 	}
 
 	/* ------------------------------------------------------------ Status page */
@@ -353,6 +381,8 @@ final class Module extends Base {
 		$html  = '<div class="tlders-tool tlders-status">';
 		$html .= '<h2 class="tlders-status__title">' . esc_html( $atts['title'] ?: (string) $this->setting( 'status_title' ) ) . '</h2>';
 		$html .= '<p class="tlders-status__overall is-' . esc_attr( $overall[0] ) . '">' . esc_html( $overall[1] ) . '</p>';
+		/** Extra status page content above the monitors (TLDers Pro adds incidents and maintenance here). */
+		$html .= (string) apply_filters( 'tlders_status_before', '', $monitors, $days );
 		foreach ( $monitors as $m ) {
 			$daily = Store::daily( $m['id'], $days );
 			$u30   = Store::uptime( $m['id'], 30 * DAY_IN_SECONDS );
@@ -372,6 +402,8 @@ final class Module extends Base {
 			$html .= '<span>' . ( null === $u30 ? '' : esc_html( sprintf( /* translators: %s percent */ __( '%s uptime (30 days)', 'tlders-uptime-monitor' ), number_format_i18n( $u30, 2 ) . '%' ) ) ) . ( null === $ms ? '' : ' · ' . esc_html( $ms . ' ms' ) ) . '</span>';
 			$html .= '<span>' . esc_html__( 'Today', 'tlders-uptime-monitor' ) . '</span></footer></section>';
 		}
+		/** Extra status page content below the monitors (TLDers Pro adds past incidents here). */
+		$html .= (string) apply_filters( 'tlders_status_after', '', $monitors, $days );
 		$html .= '</div>';
 		set_transient( $key, $html, MINUTE_IN_SECONDS );
 		return $html;

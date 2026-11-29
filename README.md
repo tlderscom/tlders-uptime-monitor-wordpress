@@ -2,7 +2,7 @@
 
 Website uptime and response-time monitoring inside WordPress: parallel HTTP checks, down/up alerts by email or Slack/Discord webhook, and a public status page with 90-day history.
 
-**Requires:** [TLDers Core](https://github.com/tlderscom/tlders-core-wordpress) **0.2.0 or newer**.
+**Requires:** [TLDers Core](https://github.com/tlderscom/tlders-core-wordpress) **0.3.0 or newer**.
 **Requirements:** WordPress 6.5+, PHP 8.0+.
 
 ## Features
@@ -31,6 +31,22 @@ The key only allows triggering checks.
 |---|---|
 | `[tlders_status]` | Status page with 90 days of history |
 | `[tlders_status days="30" title="Service status"]` | Shorter history, custom title |
+
+## Free and Pro
+Everything above is free and complete. [TLDers Pro](https://tlders.com/) adds three features:
+- **Incidents:** post updates that appear on the status page, with an incident history.
+- **Maintenance windows:** alerts pause for the chosen monitors, and the status page announces the work.
+- **Monthly report:** an uptime email on the 1st of each month.
+
+Without Pro, monitoring and alerts work exactly as before.
+
+**Hooks** (version 0.2.0):
+- `tlders_uptime_send_alert` can hold an alert back.
+- `tlders_status_before` and `tlders_status_after` add content to the status page.
+- `tlders_uptime_settings_extra` adds content to the settings screen.
+
+## Your data
+Deleting the plugin stops all checks. Monitors and history are kept unless **Delete a TLDers plugin's data when the plugin is deleted** is ticked on the TLDers dashboard. See `uninstall.php`.
 
 ## Install
 Copy this folder to `wp-content/plugins/tlders-uptime-monitor/` (the folder must be named `tlders-uptime-monitor`), or zip it and upload it in **Plugins → Add New → Upload**. Then activate it.
