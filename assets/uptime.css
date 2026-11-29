@@ -1,0 +1,19 @@
+/* TLDers Uptime Monitor status page. Uses --tlders-* variables from TLDers Core. */
+.tlders-status__title { margin: 0 0 .75rem; }
+.tlders-status__overall { padding: .75rem 1rem; border-radius: var(--tlders-radius); font-weight: 700; margin: 0 0 1rem; }
+.tlders-status__overall.is-ok { background: rgba(21,128,61,.1); color: var(--tlders-ok); }
+.tlders-status__overall.is-warn { background: rgba(180,83,9,.1); color: var(--tlders-warn); }
+.tlders-status__overall.is-bad { background: rgba(185,28,28,.1); color: var(--tlders-bad); }
+.tlders-status__item { padding: .9rem 1rem; border: 1px solid var(--tlders-border); border-radius: var(--tlders-radius); margin-bottom: .75rem; }
+.tlders-status__item header, .tlders-status__item footer { display: flex; justify-content: space-between; gap: .75rem; flex-wrap: wrap; }
+.tlders-status__item footer { font-size: .78em; color: var(--tlders-muted); margin-top: .35rem; }
+.tlders-status__name { font-weight: 700; }
+.tlders-status__state { font-weight: 600; font-size: .92em; }
+.tlders-status__state.is-up { color: var(--tlders-ok); }
+.tlders-status__state.is-down { color: var(--tlders-bad); }
+.tlders-status__state.is-unknown { color: var(--tlders-muted); }
+.tlders-status__bars { display: flex; gap: 2px; margin-top: .6rem; height: 2rem; }
+.tlders-status__bars span { flex: 1 1 0; min-width: 1px; border-radius: 2px; background: rgba(127,127,127,.2); }
+.tlders-status__bars .is-ok { background: #16a34a; }
+.tlders-status__bars .is-warn { background: #f59e0b; }
+.tlders-status__bars .is-bad { background: #dc2626; }
