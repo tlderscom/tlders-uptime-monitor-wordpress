@@ -2,14 +2,14 @@
 Contributors: tlders
 Tags: uptime, monitoring, status page, downtime, alerts
 Requires at least: 6.5
-Tested up to: 6.9
+Tested up to: 7.1
 Requires PHP: 8.0
 Requires Plugins: tlders-core
-Stable tag: 0.2.0
+Stable tag: 0.2.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Website uptime and response-time monitoring inside WordPress: parallel checks, down and up alerts by email, Slack or Discord, and a public status page.
+Uptime and response-time monitoring in WordPress: parallel checks, alerts by email, Slack or Discord, and a public status page.
 
 == Description ==
 
@@ -35,6 +35,9 @@ Deleting the plugin stops all checks. Monitors and history are kept unless you t
 The plugin sends HTTP requests to the URLs you choose to monitor, from your server, at the interval you set. If you enter a webhook URL (for example Slack: https://slack.com/terms-of-service, privacy: https://slack.com/trust/privacy/privacy-policy; or Discord: https://discord.com/terms, privacy: https://discord.com/privacy), the plugin sends the monitor name, its URL and the down/up message to that webhook whenever a monitor changes state. Nothing else is sent anywhere.
 
 == Changelog ==
+
+= 0.2.1 =
+* Tested with WordPress 7.1. Code fixes found by Plugin Check.
 
 = 0.2.0 =
 * Free vs Pro: Pro feature declarations, plus alert and status page hooks.

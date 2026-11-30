@@ -3,7 +3,7 @@
  * Plugin Name:       TLDers Uptime Monitor
  * Plugin URI:        https://tlders.com/
  * Description:       Website uptime and response-time monitoring: parallel checks, down/up alerts by email or webhook, and a public status page. Shortcode: [tlders_status]
- * Version:           0.2.0
+ * Version:           0.2.1
  * Requires at least: 6.5
  * Requires PHP:      8.0
  * Requires Plugins:  tlders-core
