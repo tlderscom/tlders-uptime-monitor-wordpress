@@ -27,7 +27,7 @@ final class Module extends Base {
 	}
 
 	public function version(): string {
-		return '0.2.1';
+		return '0.2.2';
 	}
 
 	public function description(): string {
@@ -55,7 +55,7 @@ final class Module extends Base {
 	public function free_features(): array {
 		return array(
 			__( 'Monitors with parallel checks every 5 to 60 minutes', 'tlders-uptime-monitor' ),
-			__( 'Status codes, "page must contain" text and timeouts', 'tlders-uptime-monitor' ),
+			__( 'Status codes, response times and timeouts', 'tlders-uptime-monitor' ),
 			__( 'Down and up alerts by email, Slack or Discord, without false alarms', 'tlders-uptime-monitor' ),
 			__( 'Public status page with 90-day history', 'tlders-uptime-monitor' ),
 		);
@@ -72,7 +72,6 @@ final class Module extends Base {
 	public static function fields(): array {
 		return array(
 			'url'      => array( 'type' => 'url', 'label' => __( 'URL to check', 'tlders-uptime-monitor' ), 'public' => false ),
-			'keyword'  => array( 'type' => 'string', 'label' => __( 'Page must contain', 'tlders-uptime-monitor' ), 'public' => false, 'help' => __( 'Optional text that must appear in the page (uses GET instead of HEAD).', 'tlders-uptime-monitor' ) ),
 			'expect'   => array( 'type' => 'string', 'label' => __( 'Expected status codes', 'tlders-uptime-monitor' ), 'public' => false, 'default' => '200-399', 'help' => __( 'e.g. 200-399, 200, or 200,401', 'tlders-uptime-monitor' ) ),
 			'interval' => array( 'type' => 'select', 'label' => __( 'Check every', 'tlders-uptime-monitor' ), 'public' => false, 'default' => '5', 'options' => array( '5' => __( '5 minutes', 'tlders-uptime-monitor' ), '10' => __( '10 minutes', 'tlders-uptime-monitor' ), '15' => __( '15 minutes', 'tlders-uptime-monitor' ), '30' => __( '30 minutes', 'tlders-uptime-monitor' ), '60' => __( '1 hour', 'tlders-uptime-monitor' ) ) ),
 			'timeout'  => array( 'type' => 'integer', 'label' => __( 'Timeout (seconds)', 'tlders-uptime-monitor' ), 'public' => false, 'default' => 10 ),

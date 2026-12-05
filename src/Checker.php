@@ -6,12 +6,13 @@ use WpOrg\Requests\Requests;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Runs HTTP checks in parallel and decides up/down.
+ * Runs HTTP checks in parallel and decides up/down. Checks are HEAD requests: only the status code and the
+ * response time count, and page content is never downloaded or examined.
  */
 final class Checker {
 
 	/**
-	 * @param array $monitors id => [ url, keyword, expect, timeout ]
+	 * @param array $monitors id => [ url, expect, timeout ]
 	 * @return array id => [ ok, code, ms, error ]
 	 */
 	public static function run( array $monitors ): array {
@@ -22,7 +23,7 @@ final class Checker {
 		foreach ( $monitors as $id => $m ) {
 			$requests[ $id ] = array(
 				'url'     => $m['url'],
-				'type'    => '' === $m['keyword'] ? Requests::HEAD : Requests::GET,
+				'type'    => Requests::HEAD,
 				'headers' => array( 'Cache-Control' => 'no-cache' ),
 				'options' => array( 'timeout' => max( 2, min( 30, (int) $m['timeout'] ) ), 'connect_timeout' => max( 2, min( 30, (int) $m['timeout'] ) ) ),
 			);
@@ -52,19 +53,16 @@ final class Checker {
 				$out[ $id ] = array( 'ok' => false, 'code' => 0, 'ms' => $ms, 'error' => self::short_error( (string) $msg ) );
 				continue;
 			}
-			$out[ $id ] = self::evaluate( (int) $r->status_code, (string) $r->body, $m, $ms );
+			$out[ $id ] = self::evaluate( (int) $r->status_code, $m, $ms );
 		}
 		return $out;
 	}
 
 	/** Decide whether a response counts as up. */
-	public static function evaluate( int $code, string $body, array $m, int $ms ): array {
+	public static function evaluate( int $code, array $m, int $ms ): array {
 		if ( ! self::code_ok( $code, (string) $m['expect'] ) ) {
 			/* translators: %d HTTP status */
 			return array( 'ok' => false, 'code' => $code, 'ms' => $ms, 'error' => sprintf( __( 'Unexpected HTTP %d', 'tlders-uptime-monitor' ), $code ) );
-		}
-		if ( '' !== $m['keyword'] && false === mb_stripos( $body, $m['keyword'] ) ) {
-			return array( 'ok' => false, 'code' => $code, 'ms' => $ms, 'error' => __( 'Expected text not found on the page', 'tlders-uptime-monitor' ) );
 		}
 		return array( 'ok' => true, 'code' => $code, 'ms' => $ms, 'error' => '' );
 	}
