@@ -5,7 +5,7 @@ Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.0
 Requires Plugins: tlders-core
-Stable tag: 0.2.2
+Stable tag: 0.2.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -35,6 +35,10 @@ Deleting the plugin stops all checks. Monitors and history are kept unless you t
 The plugin sends HTTP HEAD requests to the URLs you choose to monitor, from your server, at the interval you set. It uses only the status code and the response time; page content is never downloaded or examined. If you enter a webhook URL (for example Slack: https://slack.com/terms-of-service, privacy: https://slack.com/trust/privacy/privacy-policy; or Discord: https://discord.com/terms, privacy: https://discord.com/privacy), the plugin sends the monitor name, its URL and the down/up message to that webhook whenever a monitor changes state. Nothing else is sent anywhere.
 
 == Changelog ==
+
+= 0.2.3 =
+* Filter and escape output (WordPress.org plugin review).
+* Requires TLDers Core 0.4.0.
 
 = 0.2.2 =
 * Removed the "page must contain" check. Monitors now check only status codes and response times, with HEAD requests.

@@ -27,7 +27,7 @@ final class Module extends Base {
 	}
 
 	public function version(): string {
-		return '0.2.2';
+		return '0.2.3';
 	}
 
 	public function description(): string {
@@ -345,7 +345,7 @@ final class Module extends Base {
 		do_action( 'tlders_uptime_settings_extra', $this );
 		foreach ( array_keys( $this->pro_features() ) as $id ) {
 			if ( ! Features::can_use( $id ) ) {
-				echo Features::locked( $id ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in locked().
+				echo wp_kses( Features::locked( $id ), \TLDers\Core\Module::allowed_html() );
 			}
 		}
 	}
@@ -360,7 +360,7 @@ final class Module extends Base {
 		$key  = 'tlders_status_html_' . md5( $days . '|' . $atts['title'] . '|' . get_locale() );
 		$html = get_transient( $key );
 		if ( is_string( $html ) ) {
-			return $html;
+			return self::kses( $html );
 		}
 
 		$monitors = array();
@@ -405,6 +405,6 @@ final class Module extends Base {
 		$html .= (string) apply_filters( 'tlders_status_after', '', $monitors, $days );
 		$html .= '</div>';
 		set_transient( $key, $html, MINUTE_IN_SECONDS );
-		return $html;
+		return self::kses( $html );
 	}
 }

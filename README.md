@@ -2,7 +2,7 @@
 
 Website uptime and response-time monitoring inside WordPress: parallel HTTP checks, down/up alerts by email or Slack/Discord webhook, and a public status page with 90-day history.
 
-**Requires:** [TLDers Core](https://github.com/tlderscom/tlders-core-wordpress) **0.3.0 or newer**.
+**Requires:** [TLDers Core](https://github.com/tlderscom/tlders-core-wordpress) **0.4.0 or newer**.
 **Requirements:** WordPress 6.5+, PHP 8.0+.
 
 ## Features
